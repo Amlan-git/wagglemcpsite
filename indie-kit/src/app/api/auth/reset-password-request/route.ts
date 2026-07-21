@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
 import { resetPasswordRequestSchema } from "@/lib/validations/auth.schema";
-import { encryptJson } from "@/lib/encryption/edge-jwt";
-import { render } from "react-email";
-import ResetPasswordEmail from "@/emails/ResetPasswordEmail";
-import sendMail from "@/lib/email/sendMail";
 import { appConfig } from "@/lib/config";
-import { db } from "@/db";
-import { users } from "@/db/schema/user";
-import { eq } from "drizzle-orm";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 interface ResetPasswordToken {
   email: string;
@@ -27,6 +23,11 @@ export async function POST(request: Request) {
     }
 
     const { email } = validation.data;
+    const [{ db }, { users }, { eq }] = await Promise.all([
+      import("@/db"),
+      import("@/db/schema/user"),
+      import("drizzle-orm"),
+    ]);
 
     // Check if user exists and has a password (password-based account)
     const existingUser = await db
@@ -40,6 +41,14 @@ export async function POST(request: Request) {
     // Always return success to prevent email enumeration
     // But only send email if user exists and has password auth enabled
     if (existingUser && appConfig.auth?.enablePasswordAuth) {
+      const [{ encryptJson }, { render }, { default: ResetPasswordEmail }, { default: sendMail }] =
+        await Promise.all([
+          import("@/lib/encryption/edge-jwt"),
+          import("react-email"),
+          import("@/emails/ResetPasswordEmail"),
+          import("@/lib/email/sendMail"),
+        ]);
+
       // Create reset token
       const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
       const resetToken: ResetPasswordToken = {
@@ -80,4 +89,3 @@ export async function POST(request: Request) {
     );
   }
 }
-
