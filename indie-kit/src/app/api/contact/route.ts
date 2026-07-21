@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/db";
-import { contacts } from "@/db/schema/contact";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 const contactSchema = z.object({
   name: z.string().min(2),
@@ -14,6 +15,10 @@ export async function POST(request: Request) {
   try {
     const json = await request.json();
     const body = contactSchema.parse(json);
+    const [{ db }, { contacts }] = await Promise.all([
+      import("@/db"),
+      import("@/db/schema/contact"),
+    ]);
 
     const contact = await db.insert(contacts).values({
       name: body.name,

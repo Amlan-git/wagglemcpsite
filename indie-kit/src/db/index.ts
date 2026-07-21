@@ -1,3 +1,6 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 
-export const db = drizzle(process.env.DATABASE_URL!);
+const databaseUrl =
+  process.env.DATABASE_URL || "postgres://postgres:postgres@localhost:5432/postgres";
+
+export const db = drizzle(databaseUrl);

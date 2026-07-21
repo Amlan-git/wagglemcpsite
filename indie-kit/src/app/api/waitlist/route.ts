@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/db";
-import { waitlist } from "@/db/schema/waitlist";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 const waitlistSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -13,6 +14,10 @@ export async function POST(request: Request) {
   try {
     const json = await request.json();
     const body = waitlistSchema.parse(json);
+    const [{ db }, { waitlist }] = await Promise.all([
+      import("@/db"),
+      import("@/db/schema/waitlist"),
+    ]);
 
     const entry = await db
       .insert(waitlist)
