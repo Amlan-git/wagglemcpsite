@@ -31,7 +31,7 @@ export function WaggleBeforeAfter() {
   return (
     <section
       id="section-02"
-      className="relative isolate overflow-hidden bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100"
+      className="relative isolate z-10 overflow-hidden bg-transparent text-zinc-900 dark:text-zinc-100"
     >
       {/* Mood blobs — cool sky leans into the "With Waggle" column,
           emerald floor-left grounds the comparison, soft amber on day

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { appConfig } from "@/lib/config";
 import { ArrowUpRight, Github, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { WaggleLogo } from "@/components/brand/waggle-logo";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 const navItems: { label: string; href: string }[] = [];
@@ -20,8 +20,16 @@ export function Header() {
         <div className="flex h-14 items-center justify-between">
           {/* Logo */}
           <div className="flex items-center">
-            <Link href="/" className="flex items-center space-x-2">
-              <span className="text-lg font-bold">{appConfig.projectName}</span>
+            <Link
+              href="/"
+              aria-label="Waggle home"
+              className="flex items-center"
+            >
+              <WaggleLogo
+                decorative
+                priority
+                className="h-7 w-auto sm:h-8"
+              />
             </Link>
           </div>
 

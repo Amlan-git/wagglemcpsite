@@ -4,6 +4,8 @@ import WaggleBeforeAfter from "@/components/waggle/before-after";
 import WaggleBenefits from "@/components/waggle/benefits";
 import WaggleAbout from "@/components/waggle/about";
 import WaggleHowItWorks from "@/components/waggle/how-it-works";
+import WaggleProductDemo from "@/components/waggle/product-demo";
+import AmbientContinuation from "@/components/waggle/ambient-continuation";
 
 export const metadata: Metadata = {
   title: "Waggle MCP",
@@ -15,10 +17,13 @@ export default function WaggleLandingPage() {
   return (
     <>
       <WaggleHero />
-      <WaggleAbout />
-      <WaggleBeforeAfter />
-      <WaggleBenefits />
-      <WaggleHowItWorks />
+      <AmbientContinuation>
+        <WaggleAbout />
+        <WaggleBeforeAfter />
+        <WaggleBenefits />
+        <WaggleHowItWorks />
+        <WaggleProductDemo />
+      </AmbientContinuation>
     </>
   );
 }

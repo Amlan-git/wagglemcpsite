@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { getWaggleFaviconUrls } from "@/components/brand/waggle-logo-config";
 import { appConfig } from "@/lib/config";
 import Providers from "./Providers";
 
@@ -25,11 +26,20 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const faviconUrls = getWaggleFaviconUrls();
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="relative" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/assets/logo.png" sizes="any" />
-        <link rel="apple-touch-icon" href="/assets/logo.png" />
+        <link rel="icon" href={faviconUrls.ico} sizes="any" />
+        <link
+          rel="icon"
+          href={faviconUrls.png}
+          type="image/png"
+          sizes="512x512"
+        />
+        <link rel="shortcut icon" href={faviconUrls.ico} />
+        <link rel="apple-touch-icon" href={faviconUrls.png} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
       <body className="antialiased bg-background">

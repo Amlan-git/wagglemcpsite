@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { appConfig } from "@/lib/config";
+import { WaggleLogo } from "@/components/brand/waggle-logo";
 
 const FooterSection = () => {
   return (
@@ -8,8 +8,12 @@ const FooterSection = () => {
         <div className="flex flex-col items-center justify-between gap-4 text-sm sm:flex-row">
           <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
-              <Link href="/" className="font-semibold">
-                {appConfig.projectName}
+              <Link
+                href="/"
+                aria-label="Waggle home"
+                className="flex items-center"
+              >
+                <WaggleLogo decorative className="h-7 w-auto" />
               </Link>
               <span className="text-muted-foreground">
                 © {new Date().getFullYear()}

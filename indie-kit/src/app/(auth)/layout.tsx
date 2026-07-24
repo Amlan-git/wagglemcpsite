@@ -1,7 +1,6 @@
-import { appConfig } from "@/lib/config";
+import { WaggleLogo } from "@/components/brand/waggle-logo";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import Image from "next/image";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -12,17 +11,9 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
     <div className="min-h-screen flex flex-col items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center">
-          {/* Replace with your actual logo path */}
-          <Image
-            src="/assets/logo.png"
-            alt={appConfig.projectName}
-            width={48}
-            height={48}
-            className="mb-4"
-          />
-          <h2 className="text-center text-3xl font-bold tracking-tight text-foreground">
-            {appConfig.projectName}
-          </h2>
+          <Link href="/" aria-label="Waggle home">
+            <WaggleLogo priority decorative className="h-auto w-44 max-w-[55vw]" />
+          </Link>
         </div>
 
         <div className="bg-background py-8 px-4 rounded-lg sm:px-10 border border-border shadow-lg">

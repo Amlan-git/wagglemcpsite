@@ -1,7 +1,7 @@
 "use client";
 
-import { appConfig } from "@/lib/config";
 import Link from "next/link";
+import { WaggleLogo } from "@/components/brand/waggle-logo";
 import { UserButton } from "@/components/layout/user-button";
 
 export function AppHeader() {
@@ -11,8 +11,12 @@ export function AppHeader() {
         <div className="flex h-14 items-center justify-between">
           {/* Logo */}
           <div className="flex items-center">
-            <Link href="/app" className="flex items-center space-x-2">
-              <span className="text-lg font-bold">{appConfig.projectName}</span>
+            <Link
+              href="/app"
+              aria-label="Waggle app home"
+              className="flex items-center"
+            >
+              <WaggleLogo decorative priority className="h-7 w-auto" />
             </Link>
           </div>
 
@@ -22,4 +26,4 @@ export function AppHeader() {
       </div>
     </header>
   );
-} 
+}

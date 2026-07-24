@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 
 function WebsiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-screen w-full overflow-x-hidden flex-col">
+    <div className="relative flex min-h-screen w-full overflow-x-clip flex-col">
       <Header />
       <main className="flex-1">
         <div className="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8">

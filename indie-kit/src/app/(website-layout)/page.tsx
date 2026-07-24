@@ -3,6 +3,7 @@ import WaggleBeforeAfter from "@/components/waggle/before-after";
 import WaggleBenefits from "@/components/waggle/benefits";
 import WaggleAbout from "@/components/waggle/about";
 import WaggleHowItWorks from "@/components/waggle/how-it-works";
+import WaggleProductDemo from "@/components/waggle/product-demo";
 
 export default function WebsiteHomepage() {
   return (
@@ -12,6 +13,7 @@ export default function WebsiteHomepage() {
       <WaggleBeforeAfter />
       <WaggleBenefits />
       <WaggleHowItWorks />
+      <WaggleProductDemo />
     </div>
   );
 }

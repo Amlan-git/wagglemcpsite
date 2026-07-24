@@ -56,7 +56,7 @@ export function WaggleBenefits() {
   return (
     <section
       id="section-03"
-      className="relative isolate overflow-hidden bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100"
+      className="relative isolate z-10 overflow-hidden bg-transparent text-zinc-900 dark:text-zinc-100"
     >
       {/* Mood blobs — warm emerald grounds "yours", amber for warmth,
           sky upper-right balances on day theme. */}

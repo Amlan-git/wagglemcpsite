@@ -1,6 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  getPinnedSequenceHeight,
+  usePinnedCardSequence,
+} from "./pinned-card-sequence";
 import { Reveal } from "./reveal";
 
 type TabId =
@@ -19,13 +23,17 @@ const TABS: { id: TabId; label: string }[] = [
 ];
 
 export function WaggleAbout() {
-  const [active, setActive] = useState<number>(0);
-  const activeTab = TABS[active];
+  const {
+    activeIndex: active,
+    containerRef,
+    direction,
+    selectStage,
+  } = usePinnedCardSequence(TABS.length);
 
   return (
     <section
       id="section-01"
-      className="relative isolate overflow-hidden bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100"
+      className="relative isolate z-10 overflow-clip bg-transparent text-zinc-900 dark:text-zinc-100"
     >
       {/* Mood blobs — violet for principles, soft rose adds atmospheric
           depth on day theme, emerald floor anchors the live MCP feel. */}
@@ -41,95 +49,159 @@ export function WaggleAbout() {
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_45%_50%_at_20%_15%,rgba(251,207,232,0.18),transparent_60%)] dark:hidden"
       />
-      <div className="w-full px-6 py-28 sm:px-10 lg:px-14 lg:py-36 xl:px-16 2xl:px-20">
-        {/* Centered heading block */}
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <div className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-zinc-500">
-            01 — About Waggle
-          </div>
-          <h2 className="mt-5 text-balance text-3xl font-medium leading-[1.06] tracking-[-0.025em] text-zinc-950 sm:text-4xl lg:text-5xl dark:text-zinc-50">
-            Five principles. One memory layer.
-          </h2>
-          <p className="mt-5 mx-auto max-w-xl text-base leading-[1.6] text-zinc-600 dark:text-zinc-400">
-            Click through what makes Waggle different from cloud-based memory
-            tools. Each tab is a non-negotiable in how the system was built.
-          </p>
-        </Reveal>
 
-        {/* Tab strip — centered, sits above the window */}
-        <Reveal delay={0.12} className="mt-12 lg:mt-16">
-          <div className="flex justify-center">
-            <div
-              role="tablist"
-              aria-label="Waggle core capabilities"
-              className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-white/70 p-1.5 shadow-sm shadow-zinc-900/5 backdrop-blur-sm sm:rounded-full dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none"
-            >
-              {TABS.map((tab, i) => {
-                const isActive = i === active;
-                return (
-                  <button
-                    key={tab.id}
-                    role="tab"
-                    type="button"
-                    aria-selected={isActive}
-                    aria-controls={`panel-${tab.id}`}
-                    onClick={() => setActive(i)}
-                    className={`group relative flex min-h-9 items-center gap-2 rounded-full px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] transition sm:px-3.5 sm:text-[11px] sm:tracking-[0.18em] ${
-                      isActive
-                        ? "bg-zinc-950 text-zinc-50 shadow-sm dark:bg-zinc-50 dark:text-zinc-950"
-                        : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100"
-                    }`}
-                  >
-                    <span
-                      className={`size-1 rounded-full transition ${
-                        isActive
-                          ? "bg-emerald-400"
-                          : "bg-zinc-300 group-hover:bg-zinc-500 dark:bg-zinc-700"
-                      }`}
-                    />
-                    {tab.label}
-                    {/* Connector descends from the active pill into the window's top border. */}
-                    {isActive && (
-                      <span
-                        aria-hidden
-                        className="pointer-events-none absolute top-full left-1/2 hidden h-[18px] w-px -translate-x-1/2 bg-gradient-to-b from-emerald-500/60 to-emerald-500/0 sm:block dark:from-emerald-400/60 dark:to-emerald-400/0"
-                      />
-                    )}
-                  </button>
-                );
-              })}
+      {/* Mobile keeps every principle in normal document flow. */}
+      <div className="w-full px-6 py-20 sm:px-10 lg:hidden">
+        <Reveal>
+          <AboutHeader />
+        </Reveal>
+        <div className="mt-10 space-y-5">
+          {TABS.map((tab, index) => (
+            <Reveal key={tab.id} delay={Math.min(index * 0.05, 0.2)}>
+              <AboutPanelCard tab={tab} index={index} scope="mobile" />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      {/* Each principle receives a 55svh scroll interval while the card stays pinned. */}
+      <div
+        ref={containerRef}
+        className="relative hidden lg:block"
+        style={{ height: getPinnedSequenceHeight(TABS.length) }}
+      >
+        <div className="sticky top-14 flex min-h-[calc(100svh-3.5rem)] items-start py-4">
+          <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-16 2xl:px-20">
+            <AboutHeader />
+
+            <div className="mt-6">
+              <AboutTabs active={active} onSelect={selectStage} />
+            </div>
+
+            <div className="relative mx-auto mt-5 max-w-6xl" aria-live="polite">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={TABS[active].id}
+                  initial={{ opacity: 0, y: direction * 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: direction * -8 }}
+                  transition={{
+                    duration: 0.24,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  <AboutPanelCard
+                    tab={TABS[active]}
+                    index={active}
+                    scope="desktop"
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
-        </Reveal>
-
-        {/* Browser-window card — full container width */}
-        <Reveal
-          delay={0.2}
-          className="relative mt-5 overflow-hidden rounded-xl border border-zinc-200 bg-white/70 shadow-2xl shadow-zinc-900/10 sm:mt-4 dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-black/40"
-        >
-          {/* Address bar */}
-          <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50/30 px-5 py-2.5 dark:border-zinc-900 dark:bg-zinc-950/30">
-            <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-600">
-              waggle://{activeTab.id}
-            </span>
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-zinc-300 dark:text-zinc-700">
-              0{active + 1} / 0{TABS.length}
-            </span>
-          </div>
-
-          {/* Panel content — re-keyed so it animates on every switch */}
-          <div
-            key={activeTab.id}
-            id={`panel-${activeTab.id}`}
-            role="tabpanel"
-            aria-labelledby={`tab-${activeTab.id}`}
-            className="duration-300 animate-in fade-in slide-in-from-bottom-1"
-          >
-            {renderPanel(activeTab.id)}
-          </div>
-        </Reveal>
+        </div>
       </div>
     </section>
+  );
+}
+
+function AboutHeader() {
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <div className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-zinc-500">
+        01 — About Waggle
+      </div>
+      <h2 className="mt-5 text-balance text-3xl font-medium leading-[1.06] tracking-[-0.025em] text-zinc-950 sm:text-4xl lg:mt-3 lg:text-[42px] dark:text-zinc-50">
+        Five principles. One memory layer.
+      </h2>
+      <p className="mt-5 mx-auto max-w-xl text-base leading-[1.6] text-zinc-600 lg:mt-3 dark:text-zinc-400">
+        Scroll through what makes Waggle different from cloud-based memory
+        tools. Each principle is a non-negotiable in how the system was built.
+      </p>
+    </div>
+  );
+}
+
+function AboutTabs({
+  active,
+  onSelect,
+}: {
+  active: number;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <div className="flex justify-center">
+      <div
+        role="tablist"
+        aria-label="Waggle core capabilities"
+        className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white/70 p-1.5 shadow-sm shadow-zinc-900/5 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none"
+      >
+        {TABS.map((tab, index) => {
+          const isActive = index === active;
+          return (
+            <button
+              key={tab.id}
+              id={`desktop-tab-${tab.id}`}
+              role="tab"
+              type="button"
+              aria-selected={isActive}
+              aria-controls="desktop-about-panel"
+              onClick={() => onSelect(index)}
+              className={`group relative flex min-h-9 items-center gap-2 rounded-full px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition ${
+                isActive
+                  ? "bg-zinc-950 text-zinc-50 shadow-sm dark:bg-zinc-50 dark:text-zinc-950"
+                  : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100"
+              }`}
+            >
+              <span
+                className={`size-1 rounded-full transition ${
+                  isActive
+                    ? "bg-emerald-400"
+                    : "bg-zinc-300 group-hover:bg-zinc-500 dark:bg-zinc-700"
+                }`}
+              />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AboutPanelCard({
+  tab,
+  index,
+  scope,
+}: {
+  tab: (typeof TABS)[number];
+  index: number;
+  scope: "desktop" | "mobile";
+}) {
+  return (
+    <article className="overflow-hidden rounded-xl border border-zinc-200 bg-white/70 shadow-2xl shadow-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-black/40">
+      <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50/30 px-5 py-2.5 lg:py-2 dark:border-zinc-900 dark:bg-zinc-950/30">
+        <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-600">
+          waggle://{tab.id}
+        </span>
+        <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-zinc-300 dark:text-zinc-700">
+          0{index + 1} / 0{TABS.length}
+        </span>
+      </div>
+      <div
+        id={
+          scope === "desktop"
+            ? "desktop-about-panel"
+            : `mobile-panel-${tab.id}`
+        }
+        role={scope === "desktop" ? "tabpanel" : undefined}
+        aria-labelledby={
+          scope === "desktop" ? `desktop-tab-${tab.id}` : undefined
+        }
+      >
+        {renderPanel(tab.id)}
+      </div>
+    </article>
   );
 }
 
@@ -164,17 +236,17 @@ function Panel({
   markers?: string[];
 }) {
   return (
-    <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
+    <div className="grid gap-10 p-6 sm:p-10 lg:px-6 lg:py-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10">
       <div>
-        <h3 className="text-balance text-[22px] font-medium leading-[1.15] tracking-[-0.02em] text-zinc-950 sm:text-[26px] dark:text-zinc-50">
+        <h3 className="text-balance text-[22px] font-medium leading-[1.15] tracking-[-0.02em] text-zinc-950 sm:text-[26px] lg:text-[24px] dark:text-zinc-50">
           {title}
         </h3>
-        <p className="mt-4 text-[14.5px] leading-[1.6] text-zinc-600 dark:text-zinc-400">
+        <p className="mt-4 text-[14.5px] leading-[1.6] text-zinc-600 lg:mt-3 dark:text-zinc-400">
           {body}
         </p>
 
         {markers && (
-          <ul className="mt-7 space-y-2">
+          <ul className="mt-7 space-y-2 lg:mt-5 lg:space-y-1.5">
             {markers.map((m) => (
               <li
                 key={m}
@@ -367,7 +439,7 @@ function PortablePanel() {
 
 function Terminal({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-md border border-zinc-200 bg-white/80 p-4 font-mono text-[12.5px] leading-[1.7] dark:border-zinc-800 dark:bg-zinc-950/70">
+    <div className="rounded-md border border-zinc-200 bg-white/80 p-4 font-mono text-[12.5px] leading-[1.7] lg:p-3 lg:text-[11.5px] lg:leading-[1.6] dark:border-zinc-800 dark:bg-zinc-950/70">
       {children}
     </div>
   );
@@ -396,13 +468,13 @@ function SchemaPanel({
   sections: { label: string; rows: [string, string][] }[];
 }) {
   return (
-    <div className="rounded-md border border-zinc-200 bg-white/80 p-5 font-mono text-[12.5px] dark:border-zinc-800 dark:bg-zinc-950/70">
-      {sections.map((section, i) => (
-        <div key={section.label} className={i > 0 ? "mt-6" : ""}>
-          <div className="mb-3 text-[10.5px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-600">
-            {section.label}
-          </div>
-          <div className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
+      <div className="rounded-md border border-zinc-200 bg-white/80 p-5 font-mono text-[12.5px] lg:p-3 lg:text-[11.5px] dark:border-zinc-800 dark:bg-zinc-950/70">
+        {sections.map((section, i) => (
+          <div key={section.label} className={i > 0 ? "mt-6 lg:mt-3" : ""}>
+            <div className="mb-3 text-[10.5px] uppercase tracking-[0.22em] text-zinc-400 lg:mb-2 dark:text-zinc-600">
+              {section.label}
+            </div>
+            <div className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 lg:gap-y-1">
             {section.rows.map(([k, v]) => (
               <div key={k} className="contents">
                 <div className="flex items-center gap-2 text-zinc-800 dark:text-zinc-200">
@@ -476,12 +548,12 @@ function ClientList() {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-md border border-zinc-200 bg-white/80 p-5 font-mono text-[12.5px] dark:border-zinc-800 dark:bg-zinc-950/70">
-        <div className="mb-3 text-[10.5px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-600">
+    <div className="space-y-4 lg:space-y-2">
+      <div className="rounded-md border border-zinc-200 bg-white/80 p-5 font-mono text-[12.5px] lg:p-3 lg:text-[11.5px] dark:border-zinc-800 dark:bg-zinc-950/70">
+        <div className="mb-3 text-[10.5px] uppercase tracking-[0.22em] text-zinc-400 lg:mb-2 lg:text-[9.5px] dark:text-zinc-600">
           Detected on setup
         </div>
-        <ul className="space-y-1.5">
+        <ul className="space-y-1.5 lg:space-y-1">
           {CLIENTS.map((c) => (
             <li
               key={c.name}
@@ -495,8 +567,8 @@ function ClientList() {
         </ul>
       </div>
 
-      <div className="rounded-md border border-zinc-200 bg-white/80 p-5 font-mono text-[12px] leading-[1.7] dark:border-zinc-800 dark:bg-zinc-950/70">
-        <div className="mb-3 text-[10.5px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-600">
+      <div className="rounded-md border border-zinc-200 bg-white/80 p-5 font-mono text-[12px] leading-[1.7] lg:p-3 lg:text-[11px] lg:leading-[1.45] dark:border-zinc-800 dark:bg-zinc-950/70">
+        <div className="mb-3 text-[10.5px] uppercase tracking-[0.22em] text-zinc-400 lg:mb-2 lg:text-[9.5px] dark:text-zinc-600">
           What gets written
         </div>
         <pre className="overflow-x-auto text-zinc-700 dark:text-zinc-300">
